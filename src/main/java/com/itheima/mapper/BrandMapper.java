@@ -18,6 +18,8 @@ public interface BrandMapper {
     @Insert("insert into tb_brand values(null,#{brandName},#{companyName},#{ordered},#{description},#{status})")
     void add(Brand brand);
 
+	//123
+	//114514
     //根据id查询
     @Select("select * from tb_brand where id = #{id}")
     @ResultMap("brandResultMap")
