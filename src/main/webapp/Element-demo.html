@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vue和Element UI测试</title>
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <style>
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        
+        .brand-list {
+            margin-top: 30px;
+        }
+        
+        .form-container {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px solid #eaeaea;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <h1>Vue和Element UI集成测试</h1>
+        
+        <!-- 消息展示 -->
+        <el-alert
+            :title="message"
+            type="success"
+            show-icon>
+        </el-alert>
+        
+        <!-- 按钮操作 -->
+        <div style="margin: 20px 0;">
+            <el-button type="primary" @click="changeMessage">修改消息</el-button>
+            <el-button type="warning" @click="showDialog = true">打开对话框</el-button>
+        </div>
+        
+        <!-- 品牌列表 -->
+        <div class="brand-list">
+            <h2>品牌列表</h2>
+            <el-table
+                :data="brands"
+                style="width: 100%">
+                <el-table-column
+                    prop="id"
+                    label="ID"
+                    width="180">
+                </el-table-column>
+                <el-table-column
+                    prop="name"
+                    label="品牌名称"
+                    width="180">
+                </el-table-column>
+                <el-table-column
+                    prop="description"
+                    label="描述">
+                </el-table-column>
+                <el-table-column
+                    label="操作">
+                    <template slot-scope="scope">
+                        <el-button
+                            size="mini"
+                            type="danger"
+                            @click="handleDelete(scope.$index, scope.row)">删除</el-button>
+                    </template>
+                </el-table-column>
+            </el-table>
+        </div>
+        
+        <!-- 添加品牌表单 -->
+        <div class="form-container">
+            <h2>添加新品牌</h2>
+            <el-form :model="newBrand" label-width="80px">
+                <el-form-item label="品牌名称">
+                    <el-input v-model="newBrand.name"></el-input>
+                </el-form-item>
+                <el-form-item label="品牌描述">
+                    <el-input v-model="newBrand.description"></el-input>
+                </el-form-item>
+                <el-form-item>
+                    <el-button type="primary" @click="addBrand">添加品牌</el-button>
+                    <el-button @click="resetForm">重置</el-button>
+                </el-form-item>
+            </el-form>
+        </div>
+        
+        <!-- 对话框 -->
+        <el-dialog
+            title="提示"
+            :visible.sync="showDialog"
+            width="30%">
+            <span>这是使用Element UI的对话框组件！</span>
+            <span slot="footer" class="dialog-footer">
+                <el-button @click="showDialog = false">取 消</el-button>
+                <el-button type="primary" @click="showDialog = false">确 定</el-button>
+            </span>
+        </el-dialog>
+        
+        <!-- 通知 -->
+        <el-notification
+            v-if="showNotification"
+            title="提示"
+            :message="notificationMessage"
+            :duration="2000"
+            @close="showNotification = false">
+        </el-notification>
+    </div>
+
+    <!-- 引入 Vue -->
+    <script src="js/vue.js"></script>
+    <!-- 引入 Element UI 核心 JS -->
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <!-- 引入 Element UI 样式 -->
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                message: '欢迎使用Vue和Element UI!',
+                showDialog: false,
+                showNotification: false,
+                notificationMessage: '',
+                brands: [
+                    {id: 1, name: 'Apple', description: '苹果公司'},
+                    {id: 2, name: 'Samsung', description: '三星集团'},
+                    {id: 3, name: 'Huawei', description: '华为技术有限公司'}
+                ],
+                newBrand: {
+                    name: '',
+                    description: ''
+                }
+            },
+            methods: {
+                changeMessage: function() {
+                    this.message = '消息已修改: ' + new Date().toLocaleTimeString();
+                },
+                addBrand: function() {
+                    if (this.newBrand.name && this.newBrand.description) {
+                        const brand = {
+                            id: this.brands.length + 1,
+                            name: this.newBrand.name,
+                            description: this.newBrand.description
+                        };
+                        this.brands.push(brand);
+                        this.resetForm();
+                        this.showNotificationMessage('品牌添加成功!');
+                    } else {
+                        this.showNotificationMessage('请填写完整信息!');
+                    }
+                },
+                resetForm: function() {
+                    this.newBrand.name = '';
+                    this.newBrand.description = '';
+                },
+                handleDelete: function(index, row) {
+                    this.$confirm('此操作将永久删除该品牌[' + row.name + '], 是否继续?', '提示', {
+                        confirmButtonText: '确定',
+                        cancelButtonText: '取消',
+                        type: 'warning'
+                    }).then(() => {
+                        this.brands.splice(index, 1);
+                        this.$message({
+                            message: '删除成功!',
+                            type: 'success'
+                        });
+                    }).catch(() => {
+                        this.$message({
+                            message: '已取消删除',
+                            type: 'info'
+                        });
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+</html>
